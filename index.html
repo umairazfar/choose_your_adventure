@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Stone of Echoes</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0f172a;
+            color: #f8fafc;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .story-container {
+            max-width: 768px;
+            padding: 2rem;
+        }
+        .story-text {
+            background-color: #1e293b;
+            padding: 1.5rem;
+            border-radius: 1rem;
+            margin-bottom: 1.5rem;
+            line-height: 1.6;
+        }
+        .character-image {
+            width: 100%;
+            height: auto;
+            border-radius: 1rem;
+            margin-bottom: 1rem;
+        }
+        .choice-btn {
+            background-color: #3b82f6;
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 9999px;
+            font-weight: bold;
+            transition: background-color 0.3s, transform 0.1s;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .choice-btn:hover {
+            background-color: #2563eb;
+            transform: translateY(-2px);
+        }
+        .choice-btn:active {
+            transform: translateY(0);
+        }
+        #restart-btn {
+            background-color: #ef4444;
+            display: none;
+        }
+        #restart-btn:hover {
+            background-color: #dc2626;
+        }
+    </style>
+</head>
+<body>
+    <div id="game-app" class="story-container bg-slate-900 rounded-2xl shadow-2xl">
+        <h1 class="text-4xl font-bold text-center text-indigo-400 mb-6">The Stone of Echoes</h1>
+        <div id="story-area" class="text-lg">
+            <p id="story-text" class="story-text"></p>
+            <div id="choices-container" class="flex flex-col space-y-4"></div>
+        </div>
+        <button id="restart-btn" class="mt-8 mx-auto choice-btn">Restart Adventure</button>
+    </div>
+
+    <script>
+        const story = {
+            start: {
+                text: "You, along with your two friends, Lyra and Kael, have discovered a hidden cavern. In its center, a strange, glowing stone hums with a faint light. Your friend Arin is already there, cautiously observing it.",
+                choices: [
+                    { text: "Lyra, the scholar, suggests you study it from a distance.", next: "lyraPath" },
+                    { text: "Kael, the warrior, says you should just smash it and see what's inside.", next: "kaelPath" },
+                    { text: "Arin, the rogue, wants to touch the stone.", next: "arinPath" }
+                ]
+            },
+            lyraPath: {
+                text: "Lyra, ever the scholar, insists you study the stone's runes. As she traces a symbol, a wave of energy washes over you all, giving you the gift of foresight. You can now see flashes of the future.",
+                choices: [
+                    { text: "Use your new power to help a nearby village avoid a disaster.", next: "villageEnding" },
+                    { text: "Keep the power to yourself and your friends for personal gain.", next: "selfishEnding" }
+                ]
+            },
+            kaelPath: {
+                text: "Kael, ignoring everyone's advice, smashes the stone with his sword. The stone shatters, and the cavern begins to crumble. The power of the stone is unleashed in a chaotic burst, creating a portal to another dimension.",
+                choices: [
+                    { text: "Jump through the portal and face the unknown.", next: "portalEnding" },
+                    { text: "Try to seal the portal and save your world.", next: "sealEnding" }
+                ]
+            },
+            arinPath: {
+                text: "Arin reaches out and touches the glowing stone. A blinding light erupts, and he is gone. In his place, a ghostly, shimmering echo of him remains, tied to the stone. He can now see and hear everything, but cannot interact with the world.",
+                choices: [
+                    { text: "Try to find a way to bring Arin back to his physical body.", next: "bringBackEnding" },
+                    { text: "Accept this new reality and communicate with him from afar.", next: "ghostEnding" }
+                ]
+            },
+            villageEnding: {
+                text: "Your foresight saves the village from a landslide. You and your friends are hailed as heroes, and Lyra becomes a trusted advisor. You live out your days using your power for good. ",
+                choices: []
+            },
+            selfishEnding: {
+                text: "You use your foresight to become incredibly wealthy, knowing where every treasure lies. But your greed isolates you, and soon you find that money can't buy friendship. ",
+                choices: []
+            },
+            portalEnding: {
+                text: "You jump through the portal and find yourselves on a vibrant, alien world. You meet new creatures and begin a brand new adventure, leaving your old life behind. ",
+                choices: []
+            },
+            sealEnding: {
+                text: "You manage to use the last of the stone's energy to seal the portal, but the energy is unstable and destroys the entire cavern. You barely escape, but the memory of the event haunts your dreams. ",
+                choices: []
+            },
+            bringBackEnding: {
+                text: "You spend years researching ancient magic and finally find a way to bring Arin's soul back to his body. You successfully reverse the process, but the stone's energy is gone forever. ",
+                choices: []
+            },
+            ghostEnding: {
+                text: "You accept Arin's new form and learn to communicate with him through the stone's echo. He becomes your eyes and ears, and together, you become the ultimate spies. ",
+                choices: []
+            }
+        };
+
+        const storyTextElement = document.getElementById('story-text');
+        const choicesContainer = document.getElementById('choices-container');
+        const restartButton = document.getElementById('restart-btn');
+
+        function renderStory(storyNode) {
+            storyTextElement.textContent = story[storyNode].text;
+            choicesContainer.innerHTML = '';
+            restartButton.style.display = 'none';
+
+            story[storyNode].choices.forEach(choice => {
+                const button = document.createElement('button');
+                button.textContent = choice.text;
+                button.className = 'choice-btn';
+                button.addEventListener('click', () => {
+                    if (choice.next) {
+                        renderStory(choice.next);
+                    }
+                });
+                choicesContainer.appendChild(button);
+            });
+
+            if (story[storyNode].choices.length === 0) {
+                restartButton.style.display = 'block';
+            }
+        }
+
+        restartButton.addEventListener('click', () => renderStory('start'));
+
+        // Start the game
+        renderStory('start');
+    </script>
+</body>
+</html>
